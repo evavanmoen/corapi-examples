@@ -1,0 +1,621 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "corapi",
+        "description": "Lookup fiscal para developers: NIF/CIF espa\u00f1ol en el censo AEAT y VAT UE en VIES. Devuelve la raz\u00f3n social oficial cuando el registro la publica.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https://api.corapi.dev",
+            "description": "Producci\u00f3n"
+        }
+    ],
+    "paths": {
+        "/health": {
+            "get": {
+                "summary": "Health",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/signup": {
+            "get": {
+                "summary": "Signup Page",
+                "description": "El alta vive en la landing; esta ruta solo redirige.",
+                "operationId": "signup_page_signup_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/signup/config": {
+            "get": {
+                "summary": "Signup Config",
+                "description": "Config p\u00fablica del formulario de alta (site key Turnstile, etc.).",
+                "operationId": "signup_config_v1_signup_config_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/signup": {
+            "post": {
+                "summary": "Signup",
+                "operationId": "signup_v1_signup_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignupRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignupResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/account": {
+            "get": {
+                "summary": "Account",
+                "operationId": "account_v1_account_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ]
+            }
+        },
+        "/v1/demo/examples": {
+            "get": {
+                "summary": "Demo Examples",
+                "description": "Sociedades p\u00fablicas permitidas en el demo de las landings.",
+                "operationId": "demo_examples_v1_demo_examples_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/demo/resolve": {
+            "post": {
+                "summary": "Demo Resolve",
+                "description": "Resolve en vivo sin API key: solo allowlist + rate limit por IP.",
+                "operationId": "demo_resolve_v1_demo_resolve_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResolveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResolveResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/resolve": {
+            "post": {
+                "summary": "Resolve Entity",
+                "operationId": "resolve_entity_v1_resolve_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResolveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResolveResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "APIKeyHeader": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AddressEntity": {
+                "properties": {
+                    "street": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Street"
+                    },
+                    "postal_code": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Postal Code"
+                    },
+                    "city": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "City"
+                    },
+                    "province": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Province"
+                    },
+                    "country": {
+                        "type": "string",
+                        "title": "Country"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "country"
+                ],
+                "title": "AddressEntity"
+            },
+            "CompanyEntity": {
+                "properties": {
+                    "legal_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Legal Name",
+                        "description": "Raz\u00f3n social oficial. null si el registro no la publica (p. ej. VIES DE)."
+                    },
+                    "tax_id": {
+                        "type": "string",
+                        "title": "Tax Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status"
+                    },
+                    "vies_verified": {
+                        "type": "boolean",
+                        "title": "Vies Verified",
+                        "description": "True solo si la validez se confirm\u00f3 en VIES en vivo (no AEAT)."
+                    },
+                    "confidence_score": {
+                        "type": "number",
+                        "title": "Confidence Score",
+                        "description": "Heur\u00edstica Corapi (no viene de AEAT/VIES). Baja si falta legal_name.",
+                        "examples": [
+                            0.95
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "tax_id",
+                    "status",
+                    "vies_verified",
+                    "confidence_score"
+                ],
+                "title": "CompanyEntity"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "MetadataEntity": {
+                "properties": {
+                    "source": {
+                        "type": "string",
+                        "title": "Source"
+                    },
+                    "cached": {
+                        "type": "boolean",
+                        "title": "Cached"
+                    },
+                    "latency_ms": {
+                        "type": "integer",
+                        "title": "Latency Ms"
+                    },
+                    "demo": {
+                        "type": "boolean",
+                        "title": "Demo",
+                        "default": false
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "source",
+                    "cached",
+                    "latency_ms"
+                ],
+                "title": "MetadataEntity"
+            },
+            "ResolveRequest": {
+                "properties": {
+                    "country": {
+                        "type": "string",
+                        "maxLength": 2,
+                        "minLength": 2,
+                        "pattern": "^[A-Za-z]{2}$",
+                        "title": "Country",
+                        "description": "C\u00f3digo ISO-3166 alpha-2 (ej. ES)",
+                        "examples": [
+                            "ES"
+                        ]
+                    },
+                    "tax_id": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 32
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Tax Id",
+                        "description": "NIF, CIF o n\u00famero de IVA",
+                        "examples": [
+                            "A28015865"
+                        ]
+                    },
+                    "raw_name": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 256
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Raw Name",
+                        "description": "Raz\u00f3n social o nombre sucio",
+                        "examples": [
+                            "  telefonica sa "
+                        ]
+                    },
+                    "raw_address": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 512
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Raw Address",
+                        "description": "Direcci\u00f3n sucia",
+                        "examples": [
+                            "gran via 28, madrid"
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "country"
+                ],
+                "title": "ResolveRequest"
+            },
+            "ResolveResponse": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "description": "resolved: el registro identific\u00f3 el ID. not_found: el registro contest\u00f3 y el ID no consta. registry_unavailable: AEAT/VIES no contestaron y no hay last-known.",
+                        "default": "resolved",
+                        "examples": [
+                            "resolved"
+                        ]
+                    },
+                    "company": {
+                        "$ref": "#/components/schemas/CompanyEntity"
+                    },
+                    "address": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressEntity"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "metadata": {
+                        "$ref": "#/components/schemas/MetadataEntity"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "company",
+                    "metadata"
+                ],
+                "title": "ResolveResponse"
+            },
+            "SignupRequest": {
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "maxLength": 254,
+                        "title": "Email",
+                        "examples": [
+                            "dev@acme.io"
+                        ]
+                    },
+                    "company_name": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 120
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Company Name",
+                        "description": "Nombre visible de la cuenta (opcional)",
+                        "examples": [
+                            "Acme SaaS"
+                        ]
+                    },
+                    "turnstile_token": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 2048
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Turnstile Token"
+                    },
+                    "website": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 200
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Website"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "email"
+                ],
+                "title": "SignupRequest"
+            },
+            "SignupResponse": {
+                "properties": {
+                    "api_key": {
+                        "type": "string",
+                        "title": "Api Key"
+                    },
+                    "key_prefix": {
+                        "type": "string",
+                        "title": "Key Prefix"
+                    },
+                    "plan": {
+                        "type": "string",
+                        "title": "Plan"
+                    },
+                    "monthly_quota": {
+                        "type": "integer",
+                        "title": "Monthly Quota"
+                    },
+                    "rate_limit_per_minute": {
+                        "type": "integer",
+                        "title": "Rate Limit Per Minute"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "default": "Guarda la api_key ahora: no se vuelve a mostrar."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "api_key",
+                    "key_prefix",
+                    "plan",
+                    "monthly_quota",
+                    "rate_limit_per_minute",
+                    "email"
+                ],
+                "title": "SignupResponse"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    },
+                    "input": {
+                        "title": "Input"
+                    },
+                    "ctx": {
+                        "type": "object",
+                        "title": "Context"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            }
+        },
+        "securitySchemes": {
+            "APIKeyHeader": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key"
+            }
+        }
+    }
+}
