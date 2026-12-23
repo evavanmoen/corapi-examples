@@ -9,6 +9,7 @@ Este repositorio solo contiene ejemplos. El backend no está aquí.
 - OpenAPI: https://api.corapi.dev/openapi.json
 - Demo NIF: https://www.corapi.dev/validar-nif
 - Alta free (100 resolves/mes): https://www.corapi.dev/#signup
+- RapidAPI: https://rapidapi.com/corapi/api/corapi-aeat-nif-cif-vies
 
 Copia local del spec: [`openapi.json`](./openapi.json)
 
@@ -38,6 +39,15 @@ curl -X POST https://api.corapi.dev/v1/demo/resolve \
 ```
 
 Respuesta esperada: `status: resolved`, `company.legal_name: TELEFONICA S.A.`, `metadata.source: aeat_live`.
+
+## RapidAPI
+
+Suscríbete en RapidAPI y llama al proxy. Rapid aporta `X-RapidAPI-Key`; no hace falta una key de corapi.
+
+```bash
+export RAPIDAPI_KEY=…
+bash examples/resolve-rapidapi.sh
+```
 
 ## Resolve con API key
 
